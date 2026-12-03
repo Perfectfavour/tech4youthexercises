@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tweet Card</title>
+  <style>
+    :root {
+      --page-bg: #f0f2f5;
+      --card-bg: #ffffff;
+      --text-primary: #0f1419;
+      --text-secondary: #536471;
+      --border: #eff3f4;
+      --accent-blue: #1d9bf0;
+      --accent-blue-bg: rgba(29, 155, 240, 0.1);
+      --accent-green: #00ba7c;
+      --accent-green-bg: rgba(0, 186, 124, 0.1);
+      --accent-pink: #f91880;
+      --accent-pink-bg: rgba(249, 24, 128, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-color: var(--page-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-primary);
+    }
+
+    .tweet-card {
+      width: 100%;
+      max-width: 580px;
+      background-color: var(--card-bg);
+      border: 1px solid #e1e8ed;
+      border-radius: 16px;
+      padding: 16px 20px 12px;
+      box-shadow: 0 4px 20px rgba(15, 20, 25, 0.06);
+    }
+
+    .tweet-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .author-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #1d9bf0, #7856ff);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+      user-select: none;
+    }
+
+    .author-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .author-name-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .author-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verified-badge {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--accent-blue);
+    }
+
+    .author-handle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .follow-btn {
+      border: 1px solid var(--text-primary);
+      background-color: var(--text-primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 7px 16px;
+      min-height: 36px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .follow-btn:hover {
+      background-color: #272c30;
+      border-color: #272c30;
+    }
+
+    .follow-btn:active {
+      transform: scale(0.96);
+    }
+
+    .follow-btn.following {
+      background-color: transparent;
+      color: var(--text-primary);
+      border-color: #cfd9de;
+    }
+
+    .follow-btn.following:hover {
+      background-color: rgba(244, 33, 46, 0.1);
+      color: #f4212e;
+      border-color: rgba(244, 33, 46, 0.35);
+    }
+
+    .more-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .more-btn:hover {
+      background-color: var(--accent-blue-bg);
+      color: var(--accent-blue);
+    }
+
+    .tweet-body {
+      margin-top: 12px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      word-wrap: break-word;
+    }
+
+    .tweet-body p + p {
+      margin-top: 10px;
+    }
+
+    .hashtag {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+
+    .hashtag:hover {
+      text-decoration: underline;
+    }
+
+    .tweet-meta {
+      margin-top: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tweet-meta strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .tweet-actions {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-family: inherit;
+      padding: 6px 10px;
+      min-height: 36px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .action-btn.reply:hover,
+    .action-btn.share:hover,
+    .action-btn.bookmark:hover {
+      color: var(--accent-blue);
+      background-color: var(--accent-blue-bg);
+    }
+
+    .action-btn.repost:hover,
+    .action-btn.repost.active {
+      color: var(--accent-green);
+    }
+
+    .action-btn.repost:hover {
+      background-color: var(--accent-green-bg);
+    }
+
+    .action-btn.like:hover,
+    .action-btn.like.active {
+      color: var(--accent-pink);
+    }
+
+    .action-btn.like:hover {
+      background-color: var(--accent-pink-bg);
+    }
+
+    .action-btn.bookmark.active {
+      color: var(--accent-blue);
+    }
+
+    .follow-btn:focus-visible,
+    .more-btn:focus-visible,
+    .action-btn:focus-visible,
+    .hashtag:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <article class="tweet-card" aria-label="Post by Angel">
+    <header class="tweet-header">
+      <div class="author-info">
+        <div class="avatar" aria-hidden="true">A</div>
+        <div class="author-meta">
+          <div class="author-name-row">
+            <span class="author-name">Angel</span>
+            <svg class="verified-badge" viewBox="0 0 24 24" aria-label="Verified account" role="img">
+              <path fill="currentColor" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z" />
+            </svg>
+          </div>
+          <span class="author-handle">@angel_dev · 48 Posts</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="follow-btn" id="followBtn" aria-pressed="false" aria-label="Follow Angel">
+          Follow
+        </button>
+        <button type="button" class="more-btn" aria-label="More options">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 12c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm9 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm7 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="tweet-body">
+      <p>
+        Just built my first clean Tweet Card component with semantic HTML, Flexbox, and interactive buttons. Small daily projects really add up!
+      </p>
+      <p>
+        <a href="#webdev" class="hashtag">#WebDev</a>
+        <a href="#html" class="hashtag">#HTML</a>
+        <a href="#css" class="hashtag">#CSS</a>
+      </p>
+    </div>
+
+    <div class="tweet-meta">
+      <time datetime="2026-11-25T12:13">12:13 PM · Nov 25, 2026</time>
+      <span>·</span>
+      <span><strong>14.2K</strong> Views</span>
+    </div>
+
+    <footer class="tweet-actions">
+      <button type="button" class="action-btn reply" aria-label="Reply, 24 replies">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01zm8.005-6c-3.317 0-6.005 2.69-6.005 6 0 3.37 2.77 6.08 6.138 6.01l.351-.01h1.761v2.3l5.087-2.81c1.951-1.08 3.163-3.13 3.163-5.36 0-3.39-2.744-6.13-6.129-6.13H9.756z" />
+        </svg>
+        <span>24</span>
+      </button>
+
+      <button type="button" class="action-btn repost" data-toggle="repost" aria-pressed="false" aria-label="Repost, 18 reposts">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z" />
+        </svg>
+        <span class="count">18</span>
+      </button>
+
+      <button type="button" class="action-btn like" data-toggle="like" aria-pressed="false" aria-label="Like, 142 likes">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z" />
+        </svg>
+        <span class="count">142</span>
+      </button>
+
+      <button type="button" class="action-btn bookmark" data-toggle="bookmark" aria-pressed="false" aria-label="Bookmark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z" />
+        </svg>
+      </button>
+
+      <button type="button" class="action-btn share" aria-label="Share post">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.59l5.7 5.7-1.41 1.42L13 6.41V16h-2V6.41l-3.3 3.3-1.41-1.42L12 2.59zM21 15l-.02 3.51c0 1.38-1.12 2.49-2.5 2.49H5.5C4.11 21 3 19.88 3 18.5V15h2v3.5c0 .28.22.5.5.5h12.98c.28 0 .5-.22.5-.5L19 15h2z" />
+        </svg>
+      </button>
+    </footer>
+  </article>
+
+  <script>
+    const followBtn = document.getElementById("followBtn");
+    followBtn.addEventListener("click", () => {
+      const isFollowing = followBtn.classList.toggle("following");
+      followBtn.setAttribute("aria-pressed", String(isFollowing));
+      followBtn.setAttribute("aria-label", isFollowing ? "Unfollow Angel" : "Follow Angel");
+      followBtn.textContent = isFollowing ? "Following" : "Follow";
+    });
+
+    followBtn.addEventListener("mouseenter", () => {
+      if (followBtn.classList.contains("following")) {
+        followBtn.textContent = "Unfollow";
+      }
+    });
+
+    followBtn.addEventListener("mouseleave", () => {
+      if (followBtn.classList.contains("following")) {
+        followBtn.textContent = "Following";
+      }
+    });
+
+    const HEART_OUTLINE = "M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z";
+    const HEART_FILLED = "M20.884 13.19c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z";
+    const BOOKMARK_OUTLINE = "M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z";
+    const BOOKMARK_FILLED = "M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5z";
+
+    document.querySelectorAll("[data-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const isActive = btn.classList.toggle("active");
+        btn.setAttribute("aria-pressed", String(isActive));
+
+        const countEl = btn.querySelector(".count");
+        if (countEl) {
+          const current = Number(countEl.textContent);
+          const next = isActive ? current + 1 : current - 1;
+          countEl.textContent = next;
+          const type = btn.dataset.toggle;
+          const labelBase = type === "like" ? "Like" : "Repost";
+          const unit = next === 1 ? type : `${type}s`;
+          btn.setAttribute("aria-label", `${labelBase}, ${next} ${unit}`);
+        }
+
+        const path = btn.querySelector("path");
+        if (btn.dataset.toggle === "like") {
+          path.setAttribute("d", isActive ? HEART_FILLED : HEART_OUTLINE);
+        } else if (btn.dataset.toggle === "bookmark") {
+          path.setAttribute("d", isActive ? BOOKMARK_FILLED : BOOKMARK_OUTLINE);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
